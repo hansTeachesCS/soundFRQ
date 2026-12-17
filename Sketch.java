@@ -7,7 +7,7 @@ public class Sketch extends PApplet {
 
     int[] samples;
 
-    // ============ SAMPLE SOLUTION (teacher copy) ============
+    // ==================== YOUR CODE ====================
 
     // Reads song.txt into samples. Read through it to see how it works.
     public void loadSamples(Scanner input) {
@@ -24,40 +24,23 @@ public class Sketch extends PApplet {
 
     // Paste in your code from paper for the 2011 Sound FRQ.
     public int limitAmplitude(int limit) {
-        int count = 0;
-        for (int i = 0; i < samples.length; i++) {
-            if (samples[i] > limit) {
-                samples[i] = limit;
-                count++;
-            } else if (samples[i] < -limit) {
-                samples[i] = -limit;
-                count++;
-            }
-        }
-        return count;
+
+        return 0; // replace this line
     }
 
     public void trimSilenceFromBeginning() {
-        int start = 0;
-        while (samples[start] == 0) {
-            start++;
-        }
-        int[] newSamples = new int[samples.length - start];
-        for (int i = start; i < samples.length; i++) {
-            newSamples[i - start] = samples[i];
-        }
-        samples = newSamples;
+
     }
 
     // Try one change at a time: uncomment a line, run, then check the result
     // in Song to samples, Step 2.
     public void experiment() {
-        trimSilenceFromBeginning();
-        limitAmplitude(8000);
+        // trimSilenceFromBeginning();
+        // limitAmplitude(8000);
     }
 
-    // Draws the wave: one vertical line per column, from the lowest
-    // to the highest sample in that slice of the array.
+    // Draws your array as a sound wave: one vertical line per column, from the
+    // lowest to the highest sample in that slice of the array. Remix it!
     public void draw() {
         background(255);
         stroke(200);
