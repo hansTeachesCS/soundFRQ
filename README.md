@@ -7,7 +7,7 @@ On paper, you wrote two methods from the **2011 AP Computer Science A free-respo
 
 The FRQ used arrays of 14 and 16 values. A real song has thousands of samples every second. In this project you load a clip of a song into your own `int[]`, run your FRQ methods on it, and **hear** what your code did.
 
-**Tool:** [Song to samples](https://claude.ai/artifact/7BAuFyqiaL5qtkw7FghMvk)
+**Tool:** [Song to samples](hansteachescs.github.io/soundFRQ)
 
 ## How the pieces fit
 
