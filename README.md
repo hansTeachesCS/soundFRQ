@@ -30,7 +30,7 @@ The first number is the count. A 4-second clip at 8,000 samples per second holds
 1. In PickCode, open the starter code and create a file named `song.txt`.
 2. Paste your numbers into `song.txt`.
 3. Read through `loadSamples`. It uses the count on the first line to create `samples`, then a `while` loop to fill it with the rest of the numbers.
-4. Run it. The console prints your whole array with `Arrays.toString()`.
+4. Run it. The canvas draws your song as a wave, and the console prints your whole array with `Arrays.toString()`.
 5. Check it (see **Checking your array** below). It should report 32,000 samples, the same as the original.
 
 ## Step 3: Run your FRQ methods
@@ -38,8 +38,8 @@ The first number is the count. A 4-second clip at 8,000 samples per second holds
 1. Paste your `limitAmplitude` and `trimSilenceFromBeginning` code into the starter.
 2. In `experiment()`, uncomment **one** line at a time and run.
 3. Check each result:
-   - `trimSilenceFromBeginning` should lower the count. With Jingle Bells (start 0 s, 4 seconds, 8,000 samples per second), it drops from 32,000 to 24,000.
-   - `limitAmplitude(8000)` should leave flat tops at ±8,000. The page reports how many samples sit there.
+   - `trimSilenceFromBeginning` should lower the count. With Jingle Bells (start 0 s, 4 seconds, 8,000 samples per second), it drops from 32,000 to 24,000. On the canvas, the flat line at the start disappears.
+   - `limitAmplitude(8000)` should leave flat tops at ±8,000. The page reports how many samples sit there. On the canvas, the tallest peaks get cut off.
 4. Click **Play original**, then **Play edited**. Can you hear what your code did?
 
 ## Checking your array
@@ -52,6 +52,7 @@ The first number is the count. A 4-second clip at 8,000 samples per second holds
 
 ## Things to try
 
+- **Canvas:** `draw()` shows your array as a sound wave. Compare it before and after each method. Then remix it: change the colors, draw the original and edited waves together, or mark the limit lines.
 - **Limits:** Try `limitAmplitude(16000)`, `8000`, `2000` and `500`. When does the song start to sound distorted? What do the flat tops on the wave mean?
 - **Silence:** Use your own song. Does `trimSilenceFromBeginning` remove anything? Real recordings rarely start with exact zeros. How would you change the method to treat "very quiet" as silence?
 - **Sample rate:** Make the same clip at 4,000 and 16,000 samples per second. How does the array size change? How does the sound change?
