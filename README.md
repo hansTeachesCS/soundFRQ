@@ -19,7 +19,7 @@ song  →  Song to samples (Step 1)  →  song.txt  →  your Java code  →  co
 
 1. Open **Song to samples**.
 2. Load an audio file (MP3, WAV or M4A), or click **Use the sample song (Jingle Bells)**. Streaming apps like Spotify don't give you a file, so use a song you own or one from a free music library.
-3. Drag the slider to pick your clip. Keep it short: 4 seconds is a good start.
+3. Pick your clip with the slider. Keep it short: 4 seconds is a good start. For Jingle Bells, leave the start at **0 s** so the clip includes the silence at the beginning.
 4. Choose **8,000** samples per second. Leave **First line is the count** checked.
 5. Click **Make numbers**, then **Copy numbers**.
 
@@ -29,25 +29,26 @@ The first number is the count. A 4-second clip at 8,000 samples per second holds
 
 1. In PickCode, open the starter code and create a file named `song.txt`.
 2. Paste your numbers into `song.txt`.
-3. Finish `loadSamples`:
-   - **TODO 1:** Read the count and create `samples` with that length.
-   - **TODO 2:** Use a loop to fill `samples` with the rest of the numbers.
-4. Run it. The console should say `Loaded 32000 samples.`
+3. Read through `loadSamples`. It uses the count on the first line to create `samples`, then a `while` loop to fill it with the rest of the numbers.
+4. Run it. The console prints your whole array with `Arrays.toString()`.
+5. Check it (see **Checking your array** below). It should report 32,000 samples, the same as the original.
 
 ## Step 3: Run your FRQ methods
 
 1. Paste your `limitAmplitude` and `trimSilenceFromBeginning` code into the starter.
 2. In `experiment()`, uncomment **one** line at a time and run.
-3. Check the console:
-   - `trimSilenceFromBeginning` should lower the count. With the Jingle Bells sample at 8,000 samples per second, it drops from 32,000 to 24,000.
-   - `limitAmplitude(8000)` should report how many values it changed.
+3. Check each result:
+   - `trimSilenceFromBeginning` should lower the count. With Jingle Bells (start 0 s, 4 seconds, 8,000 samples per second), it drops from 32,000 to 24,000.
+   - `limitAmplitude(8000)` should leave flat tops at ±8,000. The page reports how many samples sit there.
+4. Click **Play original**, then **Play edited**. Can you hear what your code did?
 
-## Step 4: Print the array and listen
+## Checking your array
 
-1. Finish **TODO 3**, `printSamples`: print 20 values per line with a space between them.
-2. Run it, then copy all of the console output after `Now holding ... samples.`
-3. In **Song to samples, Step 2**, paste it into **Edited by your code**.
-4. Click **Play original**, then **Play edited**. Compare the waves.
+1. Click in the PickCode console, select everything (**Ctrl+A**, or **Cmd+A** on a Mac) and copy it.
+2. In **Song to samples, Step 2**, paste it into **Edited by your code**.
+3. Make sure **Samples per second** matches the rate you used in Step 1.
+4. If the **Original** box is empty (for example, after you reload the page), click **Or load a .txt file** under it and load your `song.txt`.
+5. Read the stats under each box and compare the two waves.
 
 ## Things to try
 
