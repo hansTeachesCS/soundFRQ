@@ -1,12 +1,13 @@
 import processing.core.PApplet;
 import java.util.Scanner;
 import java.io.File;
+import java.util.Arrays;
 
 public class Sketch extends PApplet {
 
     int[] samples;
 
-    // ==================== YOUR CODE ====================
+    // ============ SAMPLE SOLUTION (teacher copy) ============
 
     // Reads song.txt into samples. Read through it to see how it works.
     public void loadSamples(Scanner input) {
@@ -21,31 +22,63 @@ public class Sketch extends PApplet {
         }
     }
 
-    // Paste in your methods from the 2011 Sound FRQ.
+    // Paste in your code from paper for the 2011 Sound FRQ.
     public int limitAmplitude(int limit) {
-
-        return 0; // replace this line
+        int count = 0;
+        for (int i = 0; i < samples.length; i++) {
+            if (samples[i] > limit) {
+                samples[i] = limit;
+                count++;
+            } else if (samples[i] < -limit) {
+                samples[i] = -limit;
+                count++;
+            }
+        }
+        return count;
     }
 
     public void trimSilenceFromBeginning() {
-
+        int start = 0;
+        while (samples[start] == 0) {
+            start++;
+        }
+        int[] newSamples = new int[samples.length - start];
+        for (int i = start; i < samples.length; i++) {
+            newSamples[i - start] = samples[i];
+        }
+        samples = newSamples;
     }
 
-    // Try one change at a time. Uncomment a line, run, and listen to the result.
+    // Try one change at a time: uncomment a line, run, then check the result
+    // in Song to samples, Step 2.
     public void experiment() {
-        // trimSilenceFromBeginning();
-        // IO.println("Values changed: " + limitAmplitude(8000));
+        trimSilenceFromBeginning();
+        limitAmplitude(8000);
     }
 
-    // TODO: Print samples 20 per line, with a space between values,
-    // so you can copy the console into the Song to samples page.
-    public void printSamples() {
-
-    }
-
-    // Optional: show your song on the canvas.
+    // Draws the wave: one vertical line per column, from the lowest
+    // to the highest sample in that slice of the array.
     public void draw() {
-
+        background(255);
+        stroke(200);
+        line(0, height / 2, width, height / 2);
+        if (samples == null) {
+            return;
+        }
+        stroke(40, 110, 200);
+        int perColumn = samples.length / width + 1;
+        for (int x = 0; x < width; x++) {
+            int lo = 0;
+            int hi = 0;
+            for (int i = x * perColumn; i < (x + 1) * perColumn && i < samples.length; i++) {
+                lo = Math.min(lo, samples[i]);
+                hi = Math.max(hi, samples[i]);
+            }
+            float yHi = height / 2 - hi / (float) 32768 * (height / 2);
+            float yLo = height / 2 - lo / (float) 32768 * (height / 2);
+            line(x, yHi, x, yLo);
+        }
+        noLoop();
     }
 
     // ======= Everything below is done for you. =======
@@ -69,9 +102,7 @@ public class Sketch extends PApplet {
             return;
         }
 
-        IO.println("Loaded " + samples.length + " samples.");
         experiment();
-        IO.println("Now holding " + samples.length + " samples.");
-        printSamples();
+        IO.println(Arrays.toString(samples));
     }
 }
