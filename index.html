@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song to samples</title>
+<meta name="claude:search" content="A classroom tool that turns a short clip of an audio file into a list of integer sample values for a Java array, and turns a pasted list of numbers back into sound. Students load a song, pick a clip and sample rate, copy the numbers, then paste their changed array to hear and compare it with the original waveform. Also called an audio-to-array converter or a sample data exporter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2724;--card:#163430;--line:#3d5c55;--ink:#eef3ef;--mute:#a9beb6;--acc:#e8e05a;--wave:#7fd4c1;--edit:#f08a6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--acc);background:var(--acc);color:#15201e;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,textarea{background:#0b1f1c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:36px 20px 8px;max-width:1100px;margin:auto}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+header h1 span{color:var(--acc)}
+header p{color:var(--mute);max-width:65ch;margin:12px 0 0}
+</style>
+<header>
+  <h1>Song <span>&rarr;</span> numbers <span>&rarr;</span> song</h1>
+  <p>Turn a short clip of a song into an array of integers for your Java code. After your methods change the array, paste it back here to hear what your code did to the sound.</p>
+</header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:12px 20px 48px;display:grid;gap:24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+section h2{font-size:26px;margin-bottom:6px}
+.step{color:var(--acc);font-family:Archivo,sans-serif;font-weight:800;font-size:15px;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:14px 0}
+label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+canvas{display:block;width:100%;height:120px;background:#0b1f1c;border-radius:10px;border:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.stat{font-weight:600}
+.stat b{color:var(--acc)}
+textarea{width:100%;height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+input[type=file]{color:var(--mute);max-width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;margin-bottom:6px}
+.t1{background:var(--wave);color:#0b1f1c}.t2{background:var(--edit);color:#0b1f1c}
+.msg{min-height:1.4em;color:var(--acc);font-size:14px;margin:6px 0 0}
+</style>
+<main>
+  <section>
+    <div class="step">Step 1</div>
+    <h2>Song to numbers</h2>
+    <p class="note">Load an audio file you have on your device (MP3, WAV or M4A). Streaming apps like Spotify don't give you a file, so use a song you own or one from a free music library. No file? Use the sample song.</p>
+    <div class="row">
+      <label>Audio file<input type="file" id="file" accept="audio/*"></label>
+      <button id="sample" class="ghost">Use the sample song (Jingle Bells)</button>
+    </div>
+    <canvas id="full" aria-label="Whole song waveform with the chosen clip highlighted"></canvas>
+    <p class="note" id="songInfo">No song loaded yet.</p>
+    <div class="row">
+      <label style="flex:1 1 260px">Clip starts at <span id="startLbl">0.0 s</span><input type="range" id="start" min="0" max="0" step="0.1" value="0" disabled></label>
+      <label>Clip length<select id="len"><option>2</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
+      <label>Samples per second<select id="rate"><option value="4000">4,000 (muffled, small)</option><option value="8000" selected>8,000 (phone quality)</option><option value="16000">16,000 (clearer, big)</option></select></label>
+    </div>
+    <div class="row">
+      <button id="make" disabled>Make numbers</button>
+      <button id="playClip" class="ghost" disabled>Play clip</button>
+      <label style="flex-direction:row;display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="header" checked style="width:22px;height:22px;accent-color:var(--acc)"> First line is the count</label>
+    </div>
+    <p class="stat" id="outStat"></p>
+    <textarea id="out" readonly placeholder="Your numbers appear here, one sample per line."></textarea>
+    <div class="row">
+      <button id="copy" disabled>Copy numbers</button>
+      <button id="dlTxt" class="ghost" hidden disabled>Download .txt</button>
+    </div>
+    <p class="msg" id="msg1" role="status"></p>
+  </section>
+
+  <section>
+    <div class="step">Step 2</div>
+    <h2>Numbers to song</h2>
+    <p class="note">Paste only numbers: spaces, commas and line breaks are fine. Leave out labels like "(a) before:", because any digits in them get read as samples. The original fills in from Step 1, or you can paste it yourself.</p>
+    <div class="row">
+      <label>Samples per second<select id="rate2"><option value="4000">4,000</option><option value="8000" selected>8,000</option><option value="16000">16,000</option></select></label>
+    </div>
+    <div class="two">
+      <div>
+        <span class="tag t1">Original</span>
+        <textarea id="orig" placeholder="Original numbers"></textarea>
+        <p class="note" id="origStat"></p>
+        <div class="row"><button id="playOrig" class="ghost" disabled>Play original</button></div>
+      </div>
+      <div>
+        <span class="tag t2">Edited by your code</span>
+        <textarea id="edit" placeholder="Paste the numbers your program printed"></textarea>
+        <p class="note" id="editStat"></p>
+        <div class="row"><button id="playEdit" disabled>Play edited</button><button id="dlWav" class="ghost" hidden disabled>Download .wav</button></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">Both waves use the same time scale, so a shorter array draws a shorter wave.</p>
+    <canvas id="cmp" style="height:220px" aria-label="Original and edited waveforms"></canvas>
+    <p class="stat" id="cmpStat"></p>
+    <div class="row"><button id="stop" class="ghost">Stop sound</button></div>
+    <p class="msg" id="msg2" role="status"></p>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let song=null,clip=null,ctx=null,player=null,dl=null;
+const fmt=n=>n.toLocaleString('en-US');
+
+const getCtx=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();return ctx};
+
+function drawWave(cv,series,sel){
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const maxLen=Math.max(1,...series.map(s=>s.data.length));
+  const rows=series.length,rh=h/rows;
+  if(sel){g.fillStyle='rgba(232,224,90,.18)';g.fillRect(sel[0]*w,0,(sel[1]-sel[0])*w,h)}
+  series.forEach((s,r)=>{
+    const mid=rh*r+rh/2,amp=rh/2-4,d=s.data,per=maxLen/w;
+    g.strokeStyle='#3d5c55';g.beginPath();g.moveTo(0,mid);g.lineTo(w,mid);g.stroke();
+    if(s.limit){g.setLineDash([4,4]);g.strokeStyle=s.color;[1,-1].forEach(k=>{const y=mid-k*s.limit/s.scale*amp;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()});g.setLineDash([])}
+    g.fillStyle=s.color;
+    const cols=Math.min(w,Math.ceil(d.length/per));
+    for(let x=0;x<cols;x++){
+      let lo=0,hi=0;const a=Math.floor(x*per),b=Math.min(d.length,Math.floor((x+1)*per)||a+1);
+      for(let i=a;i<b;i++){const v=d[i];if(v<lo)lo=v;if(v>hi)hi=v}
+      const y1=mid-hi/s.scale*amp,y2=mid-lo/s.scale*amp;g.fillRect(x,y1,1,Math.max(1,y2-y1));
+    }
+    if(s.label){g.fillStyle=s.color;g.font='600 13px Inter,sans-serif';g.fillText(s.label,8,rh*r+16)}
+  });
+}
+
+function drawFull(){
+  if(!song){drawWave($('full'),[],null);return}
+  const ch=song.getChannelData(0),n=ch.length,step=Math.max(1,Math.floor(n/4000)),d=[];
+  for(let i=0;i<n;i+=step)d.push(ch[i]);
+  const len=+$('len').value,st=+$('start').value;
+  drawWave($('full'),[{data:d,color:'#7fd4c1',scale:1}],[st/song.duration,Math.min(1,(st+len)/song.duration)]);
+}
+
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('msg1').textContent='Reading the song...';
+  try{
+    const buf=await f.arrayBuffer();
+    song=await getCtx().decodeAudioData(buf);
+    $('songInfo').textContent=`${f.name}: ${song.duration.toFixed(1)} seconds. Drag the slider to pick your clip.`;
+    $('start').disabled=false;$('make').disabled=false;$('playClip').disabled=false;
+    setMax();$('msg1').textContent='';drawFull();
+  }catch(err){song=null;$('msg1').textContent='That file could not be read as audio. Try an MP3 or WAV file.'}
+});
+
+function makeSample(){
+  // Jingle Bells chorus (James Lord Pierpont, 1857, public domain)
+  const sr=44100,lead=1,beat=0.3,n=Math.round((lead+64*beat+0.6)*sr),d=new Float32Array(n);
+  const hz=m=>440*2**((m-69)/12);
+  const A=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4]];
+  const B=[[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5]];
+  const mel=[...A,...B,[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],...A,...B,[79,1],[79,1],[77,1],[74,1],[72,4]];
+  const bass=[48,48,48,48,53,48,50,43,48,48,48,48,53,48,43,48];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
+  const add=(t0,len,f,amp,kind)=>{
+    const a=Math.round((lead+t0)*sr),b=Math.min(n,a+Math.round(len*sr));
+    for(let i=a;i<b;i++){
+      const t=(i-a)/sr,k={kick:9,bass:4,bell:30,lead:2.5}[kind],env=Math.exp(-t*k)*Math.min(1,(t+1/sr)*300);
+      let v;
+      if(kind==='kick')v=Math.sin(2*Math.PI*(50*t+70/12*(1-Math.exp(-12*t))));
+      else if(kind==='bell')v=rnd();
+      else if(kind==='bass')v=Math.sin(2*Math.PI*f*t)+0.3*Math.sin(4*Math.PI*f*t);
+      else v=Math.sin(2*Math.PI*f*t)+0.4*Math.sin(4*Math.PI*f*t)+0.15*Math.sin(6*Math.PI*f*t);
+      d[i]+=amp*env*v;
+    }
+  };
+  let t=0;for(const [m,len] of mel){add(t,len*beat+0.15,hz(m),0.3,'lead');t+=len*beat}
+  bass.forEach((r,bar)=>{
+    const t0=bar*4*beat;
+    [0,2].forEach(q=>{add(t0+q*beat,2*beat,hz(r),0.3,'bass');add(t0+q*beat,0.35,0,0.7,'kick')});
+    for(let e=0;e<8;e++)add(t0+e*beat/2,0.12,0,e%2?0.06:0.1,'bell');
+  });
+  let peak=0;for(const v of d)peak=Math.max(peak,Math.abs(v));
+  for(let i=0;i<n;i++)d[i]=d[i]/peak*0.95;
+  const b=getCtx().createBuffer(1,n,sr);b.getChannelData(0).set(d);return b;
+}
+$('sample').addEventListener('click',()=>{
+  song=makeSample();$('file').value='';
+  $('songInfo').textContent=`Sample song: Jingle Bells (1857, public domain), ${song.duration.toFixed(1)} seconds. It starts with 1 second of true silence, so keep the clip start at 0 s to test trimSilenceFromBeginning.`;
+  $('start').value='0';$('start').disabled=false;$('make').disabled=false;$('playClip').disabled=false;
+  setMax();$('msg1').textContent='';drawFull();
+});
+
+function setMax(){
+  if(!song)return;const m=Math.max(0,song.duration-+$('len').value);
+  $('start').max=m.toFixed(1);if(+$('start').value>m)$('start').value=m.toFixed(1);
+  $('startLbl').textContent=(+$('start').value).toFixed(1)+' s';
+}
+$('start').addEventListener('input',()=>{setMax();drawFull()});
+$('len').addEventListener('change',()=>{setMax();drawFull()});
+
+async function renderClip(){
+  const st=+$('start').value,len=Math.min(+$('len').value,song.duration-st),rate=+$('rate').value;
+  const base=16000,oc=new OfflineAudioContext(1,Math.max(1,Math.round(len*base)),base);
+  const src=oc.createBufferSource();src.buffer=song;src.connect(oc.destination);src.start(0,st,len);
+  const r=(await oc.startRendering()).getChannelData(0),k=base/rate,out=new Int32Array(Math.floor(r.length/k));
+  for(let i=0;i<out.length;i++){let s=0;for(let j=0;j<k;j++)s+=r[i*k+j];out[i]=Math.max(-32768,Math.min(32767,Math.round(s/k*32767)))}
+  return {data:out,rate};
+}
+
+$('make').addEventListener('click',async()=>{
+  $('msg1').textContent='Making numbers...';
+  clip=await renderClip();
+  const lines=Array.from(clip.data,String);
+  $('out').value=($('header').checked?clip.data.length+'\n':'')+lines.join('\n');
+  $('outStat').innerHTML=`<b>${fmt(clip.data.length)}</b> samples: ${(clip.data.length/clip.rate).toFixed(1)} seconds at ${fmt(clip.rate)} samples per second. Values run from -32,768 to 32,767.`;
+  $('copy').disabled=false;$('dlTxt').disabled=false;
+  $('orig').value=lines.join('\n');$('rate2').value=String(clip.rate);
+  $('msg1').textContent='Done. The original in Step 2 is filled in too.';
+  updateCmp();
+});
+$('header').addEventListener('change',()=>{if(clip){const t=Array.from(clip.data,String).join('\n');$('out').value=($('header').checked?clip.data.length+'\n':'')+t}});
+
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied.'}
+  catch(e){$('out').select();try{document.execCommand('copy');msg.textContent='Copied.'}catch(_){msg.textContent='Copy was blocked. Click in the box, select all, and copy.'}}
+}
+$('copy').addEventListener('click',()=>copyText($('out').value,$('msg1')));
+
+function parse(text){
+  const m=text.match(/-?\d+(?:\.\d+)?/g);if(!m)return null;
+  let a=m.map(v=>Math.round(+v));
+  if(a.length>1&&a[0]===a.length-1)a=a.slice(1);
+  return a;
+}
+
+function playInts(a,rate){
+  stopSound();const c=getCtx();c.resume&&c.resume();
+  let r=rate,d=a;
+  if(r<8000){const k=Math.ceil(8000/r);d=new Array(a.length*k);for(let i=0;i<d.length;i++)d[i]=a[Math.floor(i/k)];r=r*k}
+  const b=c.createBuffer(1,d.length,r),ch=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)ch[i]=Math.max(-1,Math.min(1,d[i]/32768));
+  player=c.createBufferSource();player.buffer=b;player.connect(c.destination);player.start();
+}
+function stopSound(){if(player){try{player.stop()}catch(e){}player=null}}
+$('stop').addEventListener('click',stopSound);
+
+$('playClip').addEventListener('click',async()=>{const c=await renderClip();playInts(Array.from(c.data),c.rate)});
+$('playOrig').addEventListener('click',()=>{const a=parse($('orig').value);if(a)playInts(a,+$('rate2').value)});
+$('playEdit').addEventListener('click',()=>{const a=parse($('edit').value);if(a)playInts(a,+$('rate2').value)});
+
+function stats(a){let lo=Infinity,hi=-Infinity;for(const v of a){if(v<lo)lo=v;if(v>hi)hi=v}return{lo,hi}}
+function updateCmp(){
+  const o=parse($('orig').value)||[],e=parse($('edit').value)||[],rate=+$('rate2').value;
+  const desc=(a)=>{if(!a.length)return'';const s=stats(a);return`${fmt(a.length)} samples, ${(a.length/rate).toFixed(2)} s, from ${fmt(s.lo)} to ${fmt(s.hi)}`};
+  $('origStat').textContent=desc(o);$('editStat').textContent=desc(e);
+  $('playOrig').disabled=!o.length;$('playEdit').disabled=!e.length;$('dlWav').disabled=!e.length;
+  const scale=Math.max(1,...[o,e].filter(x=>x.length).map(x=>{const s=stats(x);return Math.max(Math.abs(s.lo),Math.abs(s.hi))}));
+  let lim=0,flat=0;
+  if(e.length){const s=stats(e);const top=Math.max(Math.abs(s.lo),Math.abs(s.hi));for(const v of e)if(Math.abs(v)===top)flat++;if(flat>=5&&o.length&&stats(o).hi>top)lim=top}
+  const series=[];
+  if(o.length)series.push({data:o,color:'#7fd4c1',scale,label:'Original'});
+  if(e.length)series.push({data:e,color:'#f08a6c',scale,label:'Edited',limit:lim});
+  drawWave($('cmp'),series,null);
+  const parts=[];
+  if(o.length&&e.length){
+    const diff=o.length-e.length;
+    if(diff>0)parts.push(`The edited array is ${fmt(diff)} samples shorter (${(diff/rate).toFixed(2)} s trimmed, ${(diff/o.length*100).toFixed(1)}% smaller).`);
+    else if(diff<0)parts.push(`The edited array is ${fmt(-diff)} samples longer than the original.`);
+    else parts.push('Both arrays are the same length.');
+    if(lim)parts.push(`${fmt(flat)} samples sit exactly at ±${fmt(lim)}: those flat tops are where your limit cut the wave off.`);
+  }
+  $('cmpStat').textContent=parts.join(' ');
+}
+let t;['orig','edit'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(updateCmp,300)}));
+$('rate2').addEventListener('change',updateCmp);
+
+function wav(a,rate){
+  const n=a.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,a[i])),true);
+  return new Blob([buf],{type:'audio/wav'});
+}
+async function save(filename,data,msg){
+  try{await dl.save({filename,data});msg.textContent='Saved.'}catch(e){msg.textContent='The download did not go through.'}
+}
+$('dlTxt').addEventListener('click',()=>save('song-samples.txt',new Blob([$('out').value],{type:'text/plain'}),$('msg1')));
+$('dlWav').addEventListener('click',()=>{const a=parse($('edit').value);if(a)save('edited-song.wav',wav(a,+$('rate2').value),$('msg2'))});
+
+window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('dlTxt').hidden=false;$('dlWav').hidden=false}}).catch(()=>{});
+
+const ro=new ResizeObserver(()=>{drawFull();updateCmp()});ro.observe(document.body);
+drawFull();updateCmp();
+}
+</script>
+</body>
+</html>
